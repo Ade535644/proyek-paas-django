@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Absensi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 2em;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 2em;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 1.5em;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1em;
+        }
+
+        .btn {
+            text-decoration: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            margin-bottom: 1.5em;
+        }
+
+        .btn-primary { 
+            background-color: #007bff;
+            margin-bottom: 0; /* Menghapus margin bawah */
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+         /* CSS UNTUK PESAN NOTIFIKASI */
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5em;
+        }
+
+        .messages li {
+            padding: 15px;
+            border-radius: 5px;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .messages li.success {
+            background-color: #28a745; /* Warna hijau untuk sukses */
+        }
+        
+       .table-wrapper {
+            overflow-x: auto; /* Agar tabel bisa di-scroll di layar kecil */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            white-space: nowrap; /* Mencegah teks turun baris */
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        /* CSS UNTUK DASBOR STATISTIK */
+        .dashboard {
+            display: flex;
+            gap: 20px; /* Jarak antar kartu */
+            margin-bottom: 2em;
+            text-align: center;
+        }
+
+        .card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            flex-grow: 1; /* Agar semua kartu punya lebar sama */
+            border: 1px solid #e9ecef;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* Membuat 3 kolom */
+            gap: 20px;
+            margin-bottom: 2em;
+            text-align: center;
+        }
+
+        .card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1em;
+            color: #6c757d;
+        }
+
+        .card p {
+            font-size: 2em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0;
+        }
+
+        .filter-form {
+            background-color: #f8f9fa;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin-bottom: 2em;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-form select {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .filter-form .btn {
+            margin-bottom: 0; /* Hapus margin bawah pada tombol di form */
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="main-header">
+            <h1>Daftar Absensi</h1>
+            <a href="{% url 'tambah_absensi' %}" class="btn btn-primary">Isi Absensi Baru</a>
+        </div>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <div class="dashboard">
+            <div class="card">
+                <h3>Total Absensi</h3>
+                <p>{{ total_absensi }}</p>
+            </div>
+            <div class="card">
+                <h3>Absensi Hari Ini</h3>
+                <p>{{ absensi_hari_ini }}</p>
+            </div>
+            <div class="card">
+                <h3>Matkul Terpopuler</h3>
+                <p>{{ matkul_populer }}</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{% url 'daftar_absensi' %}" class="filter-form">
+            <select name="matkul_filter">
+                <option value="">-- Tampilkan Semua Mata Kuliah --</option>
+                {% for matkul in daftar_matkul %}
+                    <option value="{{ matkul }}" {% if matkul == matkul_filter_saat_ini %}selected{% endif %}>
+                        {{ matkul }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'daftar_absensi' %}" class="btn btn-secondary">Reset</a>
+        </form>
+        
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Mahasiswa</th>
+                        <th>NIM</th>
+                        <th>Mata Kuliah</th>
+                        <th>Status</th>
+                        <th>Waktu Absen</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for absen in semua_absensi %}
+                    <tr>
+                        <td>{{ absen.nama_mahasiswa }}</td>
+                        <td>{{ absen.nim }}</td>
+                        <td>{{ absen.mata_kuliah }}</td>
+                        <td>{{ absen.status_kehadiran }}</td>
+                        <td>{{ absen.waktu_absen|date:"d M Y, P" }}</td>
+                        <td>
+                            <a href="{% url 'hapus_absensi' absen.id %}" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?');" class="btn btn-danger">Hapus</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="6">Belum ada data absensi.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
